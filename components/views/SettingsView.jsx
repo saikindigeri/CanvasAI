@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Settings, X, Cpu, ShieldCheck, Database, Server } from 'lucide-react';
+import { Settings, X, ShieldCheck, Database, Cloud, Zap } from 'lucide-react';
 import { GlassPanel } from '@/components/ui/GlassPanel';
 import { Button } from '@/components/ui/Button';
 
@@ -22,7 +22,7 @@ export function SettingsView({ isOpen, onClose, activeModel, setModel }) {
                 Studio Preferences
               </h3>
               <p className="text-xs text-[#6e6e73]">
-                AI Engines, telemetry, and isolation settings.
+                AI Engines, telemetry, and deployment settings.
               </p>
             </div>
           </div>
@@ -56,7 +56,7 @@ export function SettingsView({ isOpen, onClose, activeModel, setModel }) {
                   OpenAI GPT-Image 1 Mini (Fast)
                 </option>
               </optgroup>
-              <optgroup label="Free Tier Engines">
+              <optgroup label="Serverless Free Tier Engines">
                 <option value="flux-free">
                   Flux Free Tier (Zero Cost - Fast)
                 </option>
@@ -75,37 +75,47 @@ export function SettingsView({ isOpen, onClose, activeModel, setModel }) {
           {/* System Status Indicators */}
           <div className="space-y-2 pt-2 border-t border-black/[0.04]">
             <span className="text-[10px] font-semibold text-[#86868b] uppercase tracking-wider block">
-              Connected Services
+              Cloud & Serverless Services
             </span>
 
             <div className="space-y-1.5">
               <div className="flex items-center justify-between p-2.5 bg-[#f5f5f7] rounded-xl">
                 <div className="flex items-center gap-2">
                   <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                  <span className="font-medium text-[#1d1d1f]">OpenAI API Key</span>
+                  <span className="font-medium text-[#1d1d1f]">OpenAI GPT-Image & Vision</span>
                 </div>
                 <span className="text-[10px] text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/60 font-medium">
+                  Cloud Ready
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between p-2.5 bg-[#f5f5f7] rounded-xl">
+                <div className="flex items-center gap-2">
+                  <Zap className="w-4 h-4 text-[#5850ec]" />
+                  <span className="font-medium text-[#1d1d1f]">Nebius AI Studio & Flux</span>
+                </div>
+                <span className="text-[10px] text-[#5850ec] bg-[#5850ec]/10 px-2 py-0.5 rounded-full font-medium">
+                  Cloud API
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between p-2.5 bg-[#f5f5f7] rounded-xl">
+                <div className="flex items-center gap-2">
+                  <Cloud className="w-4 h-4 text-[#0071e3]" />
+                  <span className="font-medium text-[#1d1d1f]">Serverless Flux Engine</span>
+                </div>
+                <span className="text-[10px] text-[#0071e3] bg-[#0071e3]/10 px-2 py-0.5 rounded-full font-medium">
                   Active
                 </span>
               </div>
 
               <div className="flex items-center justify-between p-2.5 bg-[#f5f5f7] rounded-xl">
                 <div className="flex items-center gap-2">
-                  <Server className="w-4 h-4 text-[#0071e3]" />
-                  <span className="font-medium text-[#1d1d1f]">Local Ollama LLM</span>
-                </div>
-                <span className="text-[10px] text-[#0071e3] bg-[#0071e3]/10 px-2 py-0.5 rounded-full font-medium">
-                  localhost:11434
-                </span>
-              </div>
-
-              <div className="flex items-center justify-between p-2.5 bg-[#f5f5f7] rounded-xl">
-                <div className="flex items-center gap-2">
                   <Database className="w-4 h-4 text-[#86868b]" />
-                  <span className="font-medium text-[#1d1d1f]">Local Disk Storage</span>
+                  <span className="font-medium text-[#1d1d1f]">PostgreSQL Database</span>
                 </div>
                 <span className="text-[10px] text-[#86868b] font-mono">
-                  ./storage/
+                  Cloud & Serverless
                 </span>
               </div>
             </div>

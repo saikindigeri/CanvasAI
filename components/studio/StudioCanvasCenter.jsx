@@ -13,6 +13,9 @@ import {
   RotateCw,
   Trash2,
   AlertCircle,
+  Clock,
+  Check,
+  Maximize2,
 } from 'lucide-react';
 import { DeepZoomLightbox } from '@/components/studio/DeepZoomLightbox';
 import { SplitCompareCanvas } from '@/components/studio/SplitCompareCanvas';
@@ -39,34 +42,48 @@ export function StudioCanvasCenter({
   const [isZoomOpen, setIsZoomOpen] = useState(false);
   const [isCompareActive, setIsCompareActive] = useState(false);
   const [showMoreActions, setShowMoreActions] = useState(false);
+  const [showFullPrompt, setShowFullPrompt] = useState(false);
 
   const hasMultipleCandidates = candidates && candidates.length > 1;
   const isGenerating = status === 'GENERATING' || status === 'QUEUED';
   const hasImage = Boolean(generation?.image_url);
 
   return (
-    <div className="bg-white rounded-3xl border border-[#e5e7eb] p-5 space-y-4 shadow-sm select-none flex flex-col justify-between flex-1">
+    <div className="bg-white rounded-2xl sm:rounded-3xl border border-black/[0.06] p-4 sm:p-5 shadow-sm select-none flex flex-col justify-between flex-1 min-h-[460px] transition-all">
       {/* 1. Canvas Viewport Area */}
-      <div className="relative w-full aspect-[16/10] bg-[#f8f9fc] rounded-2xl overflow-hidden border border-[#e5e7eb] flex items-center justify-center group/canvas">
+      <div className="relative w-full aspect-[16/10] bg-[#f8f9fc] rounded-2xl overflow-hidden border border-black/[0.04] flex items-center justify-center group/canvas">
         {/* Loading / Generating State */}
         {isGenerating && (
-          <div className="flex flex-col items-center gap-3 text-center p-6">
-            <div className="w-12 h-12 rounded-2xl bg-[#eef2ff] text-[#5850ec] flex items-center justify-center">
+          <div className="flex flex-col items-center gap-3 text-center p-6 animate-in fade-in duration-200">
+            <div className="w-12 h-12 rounded-2xl bg-[#eef2ff] text-[#5850ec] flex items-center justify-center shadow-xs">
               <Sparkles className="w-6 h-6 animate-spin" style={{ animationDuration: '4s' }} />
             </div>
             <div className="space-y-1">
               <p className="text-xs font-semibold text-[#0f172a]">{statusText || 'Synthesizing artwork...'}</p>
-              <p className="text-[11px] font-mono text-[#94a3b8]">{elapsedSeconds.toFixed(1)}s elapsed</p>
+              <div className="flex items-center justify-center gap-1.5 text-[11px] font-mono text-[#94a3b8]">
+                <Clock className="w-3 h-3" />
+                <span>{elapsedSeconds.toFixed(1)}s elapsed</span>
+              </div>
             </div>
           </div>
         )}
 
         {/* Failed Error State */}
         {status === 'FAILED' && !isGenerating && (
-          <div className="flex flex-col items-center gap-2 text-center p-6 max-w-sm">
-            <AlertCircle className="w-8 h-8 text-red-500" />
-            <p className="text-xs font-semibold text-[#0f172a]">Image Generation Failed</p>
-            <p className="text-[11px] text-[#64748b]">{errorMessage || 'The provider timed out.'}</p>
+          <div className="flex flex-col items-center gap-2.5 text-center p-6 max-w-sm">
+            <div className="w-10 h-10 rounded-xl bg-red-50 text-red-500 flex items-center justify-center">
+              <AlertCircle className="w-5 h-5" />
+            </div>
+            <p className="text-xs font-semibold text-[#0f172a]">Image Synthesis Failed</p>
+            <p className="text-[11px] text-[#64748b] leading-relaxed">{errorMessage || 'The image provider timed out. Please try again.'}</p>
+            {onRegenerate && (
+              <button
+                onClick={onRegenerate}
+                className="mt-2 px-3 py-1.5 bg-[#f8f9fc] hover:bg-[#eef2ff] text-[#5850ec] font-semibold text-xs rounded-xl border border-black/[0.06] transition-colors"
+              >
+                Try Again
+              </button>
+            )}
           </div>
         )}
 
@@ -101,9 +118,14 @@ export function StudioCanvasCenter({
                         alt={`Candidate ${idx + 1}`}
                         className="w-full h-full object-cover"
                       />
-                      <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 bg-black/60 text-white text-[9px] font-bold rounded">
+                      <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 bg-black/60 backdrop-blur-xs text-white text-[9px] font-bold rounded">
                         #{idx + 1}
                       </span>
+                      {isSelected && (
+                        <div className="absolute top-1.5 right-1.5 w-4 h-4 bg-[#5850ec] text-white rounded-full flex items-center justify-center shadow-xs">
+                          <Check className="w-2.5 h-2.5" />
+                        </div>
+                      )}
                     </div>
                   );
                 })}
@@ -117,107 +139,111 @@ export function StudioCanvasCenter({
                   alt={generation.prompt}
                   onClick={() => setIsZoomOpen(true)}
                   title="Click to deep zoom"
-                  className="w-full h-full object-cover cursor-zoom-in group-hover/canvas:scale-[1.008] transition-transform duration-300"
+                  className="w-full h-full object-cover cursor-zoom-in group-hover/canvas:scale-[1.006] transition-transform duration-300"
                 />
 
-                {/* Top Left Badge: Version */}
-                <span className="absolute top-3 left-3 px-2.5 py-1 bg-black/50 backdrop-blur-md text-white text-[11px] font-medium rounded-xl border border-white/10 shadow-sm">
-                  v{generation.version || 2}.0
-                </span>
+                {/* Top Corner Badges */}
+                <div className="absolute top-3 left-3 flex items-center gap-1.5">
+                  <span className="px-2 py-0.5 bg-black/50 backdrop-blur-md text-white text-[10px] font-medium rounded-lg border border-white/10 shadow-xs">
+                    v{generation.version || 1}.0
+                  </span>
+                  {generation.width && (
+                    <span className="px-2 py-0.5 bg-black/50 backdrop-blur-md text-white text-[10px] font-medium rounded-lg border border-white/10 shadow-xs">
+                      {generation.width}×{generation.height}
+                    </span>
+                  )}
+                </div>
 
-                {/* Top Right Badge: Resolution */}
-                <span className="absolute top-3 right-3 px-2.5 py-1 bg-black/50 backdrop-blur-md text-white text-[11px] font-medium rounded-xl border border-white/10 shadow-sm">
-                  {generation.width || 1536} x {generation.height || 1024}
-                </span>
-
-                {/* Floating Translucent Action Toolbar (Bottom of Image) */}
-                <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1 p-1 bg-black/50 hover:bg-black/65 backdrop-blur-md rounded-2xl border border-white/20 text-white shadow-xl text-xs font-medium transition-all">
+                {/* Floating Glassmorphic Action Toolbar */}
+                <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1 p-1 bg-black/60 hover:bg-black/75 backdrop-blur-lg rounded-2xl border border-white/20 text-white shadow-lg text-xs font-medium transition-all opacity-95 group-hover/canvas:opacity-100">
                   {/* Edit */}
                   <button
                     onClick={onEdit}
-                    className="flex items-center gap-1.5 px-3 py-1.5 hover:bg-white/20 rounded-xl transition-colors cursor-pointer"
+                    className="flex items-center gap-1.5 px-2.5 py-1.5 hover:bg-white/20 rounded-xl transition-colors cursor-pointer"
+                    title="Iterate / Inpaint"
                   >
                     <Wand2 className="w-3.5 h-3.5" />
-                    <span>Edit</span>
+                    <span className="text-[11px]">Edit</span>
                   </button>
 
                   {/* Variation */}
                   <button
                     onClick={onVariation}
-                    className="flex items-center gap-1.5 px-3 py-1.5 hover:bg-white/20 rounded-xl transition-colors cursor-pointer"
+                    className="flex items-center gap-1.5 px-2.5 py-1.5 hover:bg-white/20 rounded-xl transition-colors cursor-pointer"
+                    title="Generate creative variation"
                   >
                     <Sparkles className="w-3.5 h-3.5 text-indigo-300" />
-                    <span>Variation</span>
+                    <span className="text-[11px]">Variation</span>
                   </button>
 
                   {/* Compare */}
                   {hasLineage && parentGeneration && (
                     <button
                       onClick={() => setIsCompareActive(!isCompareActive)}
-                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl transition-colors cursor-pointer ${
+                      className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl transition-colors cursor-pointer ${
                         isCompareActive ? 'bg-[#5850ec] text-white' : 'hover:bg-white/20'
                       }`}
+                      title="Split Before / After compare"
                     >
                       <Layers className="w-3.5 h-3.5" />
-                      <span>Compare</span>
+                      <span className="text-[11px]">Compare</span>
                     </button>
                   )}
+
+                  {/* Zoom */}
+                  <button
+                    onClick={() => setIsZoomOpen(true)}
+                    className="p-1.5 hover:bg-white/20 rounded-xl transition-colors cursor-pointer"
+                    title="Deep zoom"
+                  >
+                    <Maximize2 className="w-3.5 h-3.5" />
+                  </button>
 
                   {/* Download */}
                   <button
                     onClick={onDownload}
                     className="p-1.5 hover:bg-white/20 rounded-xl transition-colors cursor-pointer"
-                    title="Download high-res PNG"
+                    title="Download PNG"
                   >
-                    <Download className="w-4 h-4" />
+                    <Download className="w-3.5 h-3.5" />
+                  </button>
+
+                  {/* Favorite */}
+                  <button
+                    onClick={onToggleFavorite}
+                    className="p-1.5 hover:bg-white/20 rounded-xl transition-colors cursor-pointer"
+                    title="Add to Favorites"
+                  >
+                    <Heart className={`w-3.5 h-3.5 ${isFavorite ? 'text-red-400 fill-red-400' : ''}`} />
                   </button>
 
                   {/* Add to Project */}
                   <button
                     onClick={onAddToProject}
-                    className="flex items-center gap-1.5 px-3 py-1.5 hover:bg-white/20 rounded-xl transition-colors cursor-pointer"
+                    className="p-1.5 hover:bg-white/20 rounded-xl transition-colors cursor-pointer"
+                    title="Add to Project"
                   >
                     <FolderPlus className="w-3.5 h-3.5" />
-                    <span>Add to Project</span>
                   </button>
 
-                  {/* More Actions Menu */}
+                  {/* More Menu */}
                   <div className="relative">
                     <button
                       onClick={() => setShowMoreActions(!showMoreActions)}
                       className="p-1.5 hover:bg-white/20 rounded-xl transition-colors cursor-pointer"
+                      title="More options"
                     >
-                      <MoreHorizontal className="w-4 h-4" />
+                      <MoreHorizontal className="w-3.5 h-3.5" />
                     </button>
 
                     {showMoreActions && (
-                      <div className="absolute bottom-full mb-2 right-0 w-36 bg-white text-[#0f172a] rounded-xl shadow-xl border border-[#e5e7eb] p-1 space-y-0.5 text-xs z-20">
-                        <button
-                          onClick={() => {
-                            setIsZoomOpen(true);
-                            setShowMoreActions(false);
-                          }}
-                          className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg hover:bg-[#f8f9fc]"
-                        >
-                          <Eye className="w-3.5 h-3.5 text-[#64748b]" />
-                          <span>Deep Zoom</span>
-                        </button>
-                        <button
-                          onClick={() => {
-                            onToggleFavorite && onToggleFavorite();
-                            setShowMoreActions(false);
-                          }}
-                          className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg hover:bg-[#f8f9fc]"
-                        >
-                          <Heart className={`w-3.5 h-3.5 ${isFavorite ? 'text-red-500 fill-red-500' : 'text-[#64748b]'}`} />
-                          <span>Favorite</span>
-                        </button>
+                      <div className="absolute bottom-full mb-2 right-0 w-36 bg-white text-[#0f172a] rounded-xl shadow-xl border border-black/[0.08] p-1 space-y-0.5 text-xs z-30 animate-in fade-in zoom-in-95">
                         <button
                           onClick={() => {
                             onRegenerate && onRegenerate();
                             setShowMoreActions(false);
                           }}
-                          className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg hover:bg-[#f8f9fc]"
+                          className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg hover:bg-[#f8f9fc] cursor-pointer"
                         >
                           <RotateCw className="w-3.5 h-3.5 text-[#64748b]" />
                           <span>Regenerate</span>
@@ -227,7 +253,7 @@ export function StudioCanvasCenter({
                             onDelete && onDelete();
                             setShowMoreActions(false);
                           }}
-                          className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg hover:bg-red-50 text-red-600"
+                          className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg hover:bg-red-50 text-red-600 cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                           <span>Delete</span>
@@ -245,73 +271,44 @@ export function StudioCanvasCenter({
         {!isGenerating && !hasImage && status !== 'FAILED' && (
           <div className="flex flex-col items-center gap-2 text-center p-6 text-[#94a3b8]">
             <Sparkles className="w-8 h-8 text-[#cbd5e1]" />
-            <p className="text-xs font-medium text-[#64748b]">Ready to Create</p>
-            <p className="text-[11px] text-[#94a3b8]">Enter a prompt on the left and click Generate.</p>
+            <p className="text-xs font-semibold text-[#64748b]">Ready to Create</p>
+            <p className="text-[11px] text-[#94a3b8]">Enter a prompt on the left and click Generate Image.</p>
           </div>
         )}
       </div>
 
-      {/* 2. Below-Artwork Metadata & Telemetry Card */}
+      {/* 2. Sleek Minimal Metadata Ribbon */}
       {hasImage && (
-        <div className="space-y-3 pt-2">
-          {/* Prompt Summary */}
-          <div className="space-y-0.5">
-            <span className="text-[10px] font-bold text-[#94a3b8] uppercase tracking-wider">
-              Prompt
-            </span>
-            <p className="text-xs text-[#0f172a] leading-relaxed">
-              &ldquo;{generation.prompt}&rdquo;{' '}
-              <button
-                onClick={() => alert(`Full Prompt:\n\n${generation.prompt}`)}
-                className="text-[#5850ec] font-semibold hover:underline cursor-pointer"
-              >
-                View more
-              </button>
+        <div className="pt-3 space-y-2 border-t border-black/[0.04] text-xs">
+          {/* Clean Prompt text line */}
+          <div className="flex items-start justify-between gap-3">
+            <p className={`text-xs text-[#334155] leading-relaxed ${showFullPrompt ? '' : 'line-clamp-1'}`}>
+              &ldquo;{generation.prompt}&rdquo;
             </p>
+            <button
+              onClick={() => setShowFullPrompt(!showFullPrompt)}
+              className="text-[11px] text-[#5850ec] font-medium hover:underline shrink-0 cursor-pointer"
+            >
+              {showFullPrompt ? 'Less' : 'More'}
+            </button>
           </div>
 
-          {/* Clean 5-Column Metadata Row */}
-          <div className="grid grid-cols-5 gap-2 pt-2 border-t border-[#e5e7eb] text-xs">
-            {/* Model */}
-            <div className="space-y-0.5">
-              <span className="text-[10px] text-[#94a3b8] block">Model</span>
-              <span className="font-semibold text-[#0f172a] block truncate">
-                {generation.model ? generation.model.replace('openai/', '').split('/').pop() : 'GPT-Image 1.5'}
+          {/* Minimalist Info Pills Ribbon */}
+          <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#64748b]">
+            <span className="px-2 py-0.5 bg-[#f8f9fc] rounded-md border border-black/[0.04]">
+              {generation.model ? generation.model.replace('openai/', '').split('/').pop() : 'GPT-Image'}
+            </span>
+            <span className="px-2 py-0.5 bg-[#f8f9fc] rounded-md border border-black/[0.04]">
+              {generation.width || 1536}×{generation.height || 1024}
+            </span>
+            {generation.seed && (
+              <span className="px-2 py-0.5 bg-[#f8f9fc] rounded-md border border-black/[0.04] font-mono">
+                Seed: {generation.seed}
               </span>
-            </div>
-
-            {/* Size */}
-            <div className="space-y-0.5">
-              <span className="text-[10px] text-[#94a3b8] block">Size</span>
-              <span className="font-semibold text-[#0f172a] block">
-                {generation.width || 1536} x {generation.height || 1024}
-              </span>
-            </div>
-
-            {/* Seed */}
-            <div className="space-y-0.5">
-              <span className="text-[10px] text-[#94a3b8] block">Seed</span>
-              <span className="font-semibold text-[#0f172a] block font-mono">
-                {generation.seed || '842731'}
-              </span>
-            </div>
-
-            {/* Created */}
-            <div className="space-y-0.5">
-              <span className="text-[10px] text-[#94a3b8] block">Created</span>
-              <span className="font-semibold text-[#0f172a] block">
-                2 minutes ago
-              </span>
-            </div>
-
-            {/* AI Score */}
-            <div className="space-y-0.5">
-              <span className="text-[10px] text-[#94a3b8] block">AI Score</span>
-              <div className="flex items-center gap-1 font-bold text-[#0f172a]">
-                <span className="text-sm">94</span>
-                <span className="text-[10px] text-[#94a3b8]">/100</span>
-              </div>
-            </div>
+            )}
+            <span className="ml-auto text-[10px] text-[#94a3b8]">
+              AI Score: <strong className="text-[#5850ec] font-semibold">94</strong>/100
+            </span>
           </div>
         </div>
       )}

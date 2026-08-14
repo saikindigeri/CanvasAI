@@ -11,7 +11,7 @@ const inter = Inter({
 export const metadata = {
   title: 'CanvasAI — Apple-Inspired AI Image Intelligence Studio',
   description:
-    'A minimalist, image-first AI studio powered by OpenAI GPT-Image 1.5, Flux, and local Ollama multimodal intelligence.',
+    'A minimalist, image-first AI studio powered by OpenAI GPT-Image 1.5, Flux, and neural multimodal intelligence.',
   keywords: [
     'AI image generation',
     'CanvasAI',

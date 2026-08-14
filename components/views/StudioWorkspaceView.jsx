@@ -4,18 +4,11 @@ import React, { useState } from 'react';
 import { StudioPromptCard } from '@/components/studio/StudioPromptCard';
 import { StudioCanvasCenter } from '@/components/studio/StudioCanvasCenter';
 import { StudioVersionsRight } from '@/components/studio/StudioVersionsRight';
-import { StudioBottomOverview } from '@/components/studio/StudioBottomOverview';
 import { ImageEditorDialog } from '@/components/studio/ImageEditorDialog';
 import { VersionHistoryBar } from '@/components/studio/VersionHistoryBar';
 import { ProjectAssignModal } from '@/components/studio/ProjectAssignModal';
+import { Sparkles, Clock, ChevronRight } from 'lucide-react';
 
-/**
- * StudioWorkspaceView
- * -------------------
- * Matches the reference mockup layout:
- * - Top 3-Column Suite: Prompt Controls (Left ~28%) + Hero Canvas (Center ~48%) + Versions Timeline (Right ~24%)
- * - Bottom Overview: Landing Hero Card + All Generations Grid + Projects Manager
- */
 export function StudioWorkspaceView({
   prompt,
   setPrompt,
@@ -56,10 +49,10 @@ export function StudioWorkspaceView({
   const [isProjectModalOpen, setIsProjectModalOpen] = useState(false);
 
   return (
-    <div className="w-full max-w-[1720px] mx-auto p-4 sm:p-6 space-y-6 animate-in fade-in duration-200">
+    <div className="w-full max-w-[1600px] mx-auto p-4 sm:p-6 space-y-6 animate-in fade-in duration-200">
       {/* 1. Main Studio 3-Column Suite */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        {/* Column 1: Prompt & Creation Controls (~28% • lg:col-span-3 xl:col-span-3) */}
+        {/* Column 1: Prompt & Creation Controls */}
         <div className="lg:col-span-4 xl:col-span-3">
           <StudioPromptCard
             prompt={prompt}
@@ -80,7 +73,7 @@ export function StudioWorkspaceView({
           />
         </div>
 
-        {/* Column 2: Center Hero Artwork Viewport (~48% • lg:col-span-5 xl:col-span-6) */}
+        {/* Column 2: Center Hero Artwork Viewport */}
         <div className="lg:col-span-5 xl:col-span-6 flex flex-col">
           <StudioCanvasCenter
             generation={activeGeneration}
@@ -103,7 +96,7 @@ export function StudioWorkspaceView({
           />
         </div>
 
-        {/* Column 3: Versions Timeline (~24% • lg:col-span-3 xl:col-span-3) */}
+        {/* Column 3: Versions Timeline */}
         <div className="lg:col-span-3 xl:col-span-3">
           <StudioVersionsRight
             lineage={lineage}
@@ -114,16 +107,54 @@ export function StudioWorkspaceView({
         </div>
       </div>
 
-      {/* 2. Integrated Bottom Showcase & Collections Section */}
-      <StudioBottomOverview
-        generations={history}
-        onSelectGeneration={onSelectVersion}
-        onOpenStudio={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-        onSelectPrompt={(p) => {
-          setPrompt(p);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
-      />
+      {/* 2. Sleek Recent Creations Filmstrip */}
+      {history && history.length > 0 && (
+        <div className="bg-white rounded-2xl sm:rounded-3xl border border-black/[0.06] p-4 sm:p-5 space-y-3 shadow-sm select-none">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-semibold tracking-tight text-[#0f172a]">
+                Recent Generations
+              </span>
+              <span className="text-[10px] text-[#94a3b8] font-mono px-1.5 py-0.5 bg-[#f8f9fc] rounded-md border border-black/[0.04]">
+                {history.length}
+              </span>
+            </div>
+            <span className="text-[11px] text-[#94a3b8]">
+              Click any creation to inspect or refine
+            </span>
+          </div>
+
+          {/* Clean Horizontal Scroll Strip */}
+          <div className="flex items-center gap-3 overflow-x-auto pb-1 no-scrollbar">
+            {history.slice(0, 12).map((item) => {
+              const isSelected = item.id === activeGeneration?.id;
+              return (
+                <div
+                  key={item.id}
+                  onClick={() => onSelectVersion && onSelectVersion(item)}
+                  className={`group relative shrink-0 w-24 h-24 rounded-xl overflow-hidden border cursor-pointer transition-all ${
+                    isSelected
+                      ? 'ring-2 ring-[#5850ec] border-[#5850ec] shadow-xs'
+                      : 'border-black/[0.06] hover:border-black/[0.15] opacity-85 hover:opacity-100'
+                  }`}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={item.image_url}
+                    alt={item.prompt}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity p-1.5 flex items-end">
+                    <p className="text-[8px] text-white font-medium line-clamp-1">
+                      {item.prompt}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* Modals */}
       <ImageEditorDialog

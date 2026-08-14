@@ -96,7 +96,7 @@ export function PromptComposer({
     }
   };
 
-  // AI Prompt Optimizer using local Ollama
+  // AI Prompt Optimizer
   const handleOptimizePrompt = async () => {
     if (!prompt.trim() || isOptimizing) return;
     setIsOptimizing(true);
@@ -111,7 +111,7 @@ export function PromptComposer({
         setOptimizedData(data);
         toast.info('AI Prompt improvement generated');
       } else {
-        toast.error('Failed to optimize prompt with local AI');
+        toast.error('Failed to optimize prompt');
       }
     } catch (err) {
       console.error('Failed to optimize prompt:', err);
@@ -457,7 +457,7 @@ export function PromptComposer({
 
             {/* Right: Primary Generate & AI Improve Buttons */}
             <div className="flex items-center gap-2">
-              {/* Improve Prompt (Ollama AI) */}
+              {/* Improve Prompt (AI Optimizer) */}
               <Button
                 variant="secondary"
                 size="sm"

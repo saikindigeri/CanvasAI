@@ -9,7 +9,7 @@
  *
  * Uses:
  * - GPT-4o Multimodal Vision to analyze user-uploaded reference images.
- * - Local Ollama LLM to intelligently merge edit instructions and place new subjects at the front.
+ * - AI Prompt Rewriter to intelligently merge edit instructions and place new subjects at the front.
  */
 
 import { NextResponse } from 'next/server';
@@ -17,7 +17,9 @@ import { auth } from '@clerk/nextjs/server';
 import { generateImageWithNebius } from '@/lib/services/nebius';
 import { generateImageWithFreeTier } from '@/lib/services/freeImageProvider';
 import { generateImageWithOpenAI } from '@/lib/services/openai';
-import { synthesizeEditPromptWithOllama } from '@/lib/services/ollama';
+import { generateImageWithCloudflare } from '@/lib/services/cloudflare';
+import { generateImageWithHuggingFace } from '@/lib/services/huggingface';
+import { synthesizeEditPrompt } from '@/lib/services/promptOptimizer';
 import { analyzeReferenceImage } from '@/lib/services/vision';
 import { saveBase64Image } from '@/lib/services/storage';
 import {
@@ -69,7 +71,7 @@ export async function POST(req) {
   let validatedParentId = null;
   let chosenModel = model;
 
-  // 1. If an iterative edit is requested, fetch parent record and use Ollama to merge/replace subjects
+  // 1. If an iterative edit is requested, fetch parent record and use AI to merge/replace subjects
   if (parentId) {
     const parentRecord = await getGenerationById(parentId);
     if (parentRecord) {
@@ -83,7 +85,7 @@ export async function POST(req) {
 
       // Intelligently synthesize edit instructions with LLM rewriter
       if (editInstruction && editInstruction.trim()) {
-        effectivePrompt = await synthesizeEditPromptWithOllama(
+        effectivePrompt = await synthesizeEditPrompt(
           parentRecord.prompt,
           editInstruction.trim()
         );
@@ -149,8 +151,24 @@ export async function POST(req) {
     const finalHeight = Number(height) || 1024;
 
     // Check Provider Routing
-    if (chosenModel.startsWith('dall-e') || chosenModel.startsWith('openai')) {
-      // 1. OpenAI Image Models (GPT-Image 1.5, GPT-Image 1, Mini)
+    if (chosenModel.startsWith('@cf/') || chosenModel.startsWith('cloudflare/')) {
+      // 1. Cloudflare Workers AI (Flux 1 Schnell / SDXL Lightning - 10k/day Free)
+      const cfResult = await generateImageWithCloudflare({
+        prompt: effectivePrompt,
+        model: chosenModel.startsWith('cloudflare/') ? chosenModel.replace('cloudflare/', '@cf/') : chosenModel,
+        width: finalWidth,
+        height: finalHeight,
+        seed: finalSeed,
+        negativePrompt,
+      });
+
+      imageUrl = cfResult.stored.url;
+      imagePath = cfResult.stored.filePath;
+      durationMs = cfResult.durationMs;
+      finalModel = cfResult.model;
+      finalSeed = cfResult.seed;
+    } else if (chosenModel.startsWith('dall-e') || chosenModel.startsWith('openai')) {
+      // 2. OpenAI Image Models (GPT-Image 1.5, GPT-Image 1, Mini)
       const openaiResult = await generateImageWithOpenAI({
         prompt: effectivePrompt,
         model: chosenModel.replace('openai/', ''),
@@ -165,8 +183,24 @@ export async function POST(req) {
       durationMs = openaiResult.durationMs;
       finalModel = openaiResult.model;
       finalSeed = openaiResult.seed;
-    } else if (chosenModel.includes('black-forest-labs')) {
-      // 2. Nebius AI Studio Generator (Flux Dev / Schnell)
+    } else if (chosenModel.startsWith('hf/') || chosenModel.startsWith('huggingface/') || chosenModel.includes('stabilityai/')) {
+      // 3. Hugging Face Serverless Inference API (FLUX.1-schnell / SDXL)
+      const hfResult = await generateImageWithHuggingFace({
+        prompt: effectivePrompt,
+        model: chosenModel,
+        width: finalWidth,
+        height: finalHeight,
+        seed: finalSeed,
+        negativePrompt,
+      });
+
+      imageUrl = hfResult.stored.url;
+      imagePath = hfResult.stored.filePath;
+      durationMs = hfResult.durationMs;
+      finalModel = hfResult.model;
+      finalSeed = hfResult.seed;
+    } else if (chosenModel.includes('black-forest-labs') && !chosenModel.startsWith('@cf/')) {
+      // 4. Nebius AI Studio Generator (Flux Dev / Schnell)
       const nebiusResult = await generateImageWithNebius({
         prompt: effectivePrompt,
         model: chosenModel,
@@ -184,7 +218,7 @@ export async function POST(req) {
       finalModel = nebiusResult.model;
       finalSeed = nebiusResult.seed;
     } else {
-      // 3. Free Tier Flux Generator
+      // 5. Free Tier Flux Generator (Pollinations / Zero-Cost)
       const freeResult = await generateImageWithFreeTier({
         prompt: effectivePrompt,
         width: finalWidth,

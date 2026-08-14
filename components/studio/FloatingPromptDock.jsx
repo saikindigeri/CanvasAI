@@ -92,7 +92,7 @@ export function FloatingPromptDock({
     }
   };
 
-  // AI Prompt Optimizer using local Ollama
+  // AI Prompt Optimizer
   const handleOptimizePrompt = async () => {
     if (!prompt.trim() || isOptimizing) return;
     setIsOptimizing(true);

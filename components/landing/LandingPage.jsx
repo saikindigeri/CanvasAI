@@ -66,8 +66,8 @@ const FEATURES = [
   },
   {
     icon: Cpu,
-    title: 'Local Ollama Prompt Optimizer',
-    desc: 'Local reasoning models enhance simple prompts into structured photographic camera and lighting specifications.',
+    title: 'AI Prompt Optimizer',
+    desc: 'Intelligent reasoning models enhance simple prompts into structured photographic camera and lighting specifications.',
   },
   {
     icon: ShieldCheck,
@@ -330,7 +330,7 @@ export function LandingPage({ onOpenStudio, onSelectShowcasePrompt }) {
               </div>
               <div className="p-4 bg-[#f0f7ff] text-[#0071e3] rounded-2xl border border-[#0071e3]/20 space-y-1">
                 <span className="font-bold block">2. LLM Reasoning</span>
-                <span className="text-[11px] opacity-80">Local Ollama Optimizer</span>
+                <span className="text-[11px] opacity-80">AI Prompt Optimizer</span>
               </div>
               <div className="p-4 bg-[#f5f5f7] rounded-2xl border border-black/[0.04] space-y-1">
                 <span className="font-bold text-[#1d1d1f] block">3. Vision Condition</span>

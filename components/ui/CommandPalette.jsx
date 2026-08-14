@@ -65,7 +65,7 @@ export function CommandPalette({
       id: 'improve_prompt',
       group: 'Creation',
       title: 'Improve Prompt with AI',
-      desc: 'Enhance current prompt using local Ollama model',
+      desc: 'Enhance current prompt using AI intelligence',
       icon: Sparkles,
       action: onImprovePrompt,
     },
