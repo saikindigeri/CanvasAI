@@ -11,7 +11,7 @@ export async function GET(req) {
         userId = authResult.userId;
       }
     } catch {
-      // Clerk keys not configured or unauthenticated guest session
+      // Guest session
     }
 
     const { searchParams } = new URL(req.url);
@@ -26,9 +26,9 @@ export async function GET(req) {
 
     return NextResponse.json({ generations }, { status: 200 });
   } catch (error) {
-    console.error('[API Generations List Error]:', error.message);
+    console.error('Error fetching generations:', error.message);
     return NextResponse.json(
-      { error: 'Failed to fetch generation history' },
+      { error: 'Failed to fetch generations' },
       { status: 500 }
     );
   }

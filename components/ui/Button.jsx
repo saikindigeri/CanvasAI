@@ -3,16 +3,12 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
 
-/**
- * Button Primitive
- * ----------------
- * Apple-inspired button variants: primary, secondary, glass, ghost.
- */
+// Reusable button component
 export function Button({
   children,
   className,
-  variant = 'primary', // 'primary' | 'secondary' | 'glass' | 'ghost' | 'danger'
-  size = 'md', // 'sm' | 'md' | 'lg' | 'icon'
+  variant = 'primary',
+  size = 'md',
   disabled = false,
   loading = false,
   onClick,

@@ -1,17 +1,3 @@
-/**
- * Image Generation & Editing API Endpoint
- * ---------------------------------------
- * Handles initial image synthesis, iterative version editing, and reference conditioning.
- * Routes requests to:
- * 1. OpenAI Image Models (GPT-Image 1.5, GPT-Image 1, Mini)
- * 2. Free Tier Flux Engine (Zero Cost & Fast)
- * 3. Nebius AI Studio (Flux Dev / Schnell)
- *
- * Uses:
- * - GPT-4o Multimodal Vision to analyze user-uploaded reference images.
- * - AI Prompt Rewriter to intelligently merge edit instructions and place new subjects at the front.
- */
-
 import { NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server';
 import { generateImageWithNebius } from '@/lib/services/nebius';
@@ -29,26 +15,26 @@ import {
   updateGenerationFailed,
 } from '@/lib/services/generations';
 
-export const maxDuration = 60; // Up to 60s timeout for image synthesis
+export const maxDuration = 60; // 60s timeout for image synthesis
 
 export async function POST(req) {
   let userId = 'guest';
 
-  // Resilient authentication check
+  // Check user session if Clerk is used
   try {
     const authResult = await auth();
     if (authResult?.userId) {
       userId = authResult.userId;
     }
   } catch {
-    // Clerk not configured or local development guest session
+    // Guest user session
   }
 
   let body;
   try {
     body = await req.json();
   } catch {
-    return NextResponse.json({ error: 'Invalid JSON body in request.' }, { status: 400 });
+    return NextResponse.json({ error: 'Invalid JSON body.' }, { status: 400 });
   }
 
   const {
@@ -71,19 +57,17 @@ export async function POST(req) {
   let validatedParentId = null;
   let chosenModel = model;
 
-  // 1. If an iterative edit is requested, fetch parent record and use AI to merge/replace subjects
+  // Handle iterative edits (v1 -> v2)
   if (parentId) {
     const parentRecord = await getGenerationById(parentId);
     if (parentRecord) {
       validatedParentId = parentRecord.id;
       nextVersion = (parentRecord.version || 1) + 1;
 
-      // If user didn't explicitly override the model in the edit modal, inherit parent's model
       if (!body.model || body.model === 'flux-free') {
         chosenModel = parentRecord.model || 'flux-free';
       }
 
-      // Intelligently synthesize edit instructions with LLM rewriter
       if (editInstruction && editInstruction.trim()) {
         effectivePrompt = await synthesizeEditPrompt(
           parentRecord.prompt,
@@ -95,7 +79,7 @@ export async function POST(req) {
     }
   }
 
-  // 2. If a reference image is provided, analyze its exact visual features via GPT-4o Multimodal Vision
+  // Handle reference image conditioning with vision
   if (referenceImageUrl) {
     try {
       const referenceFeatures = await analyzeReferenceImage(
@@ -106,18 +90,18 @@ export async function POST(req) {
         effectivePrompt = `Featuring the exact visual subject from reference (${referenceFeatures}), ${effectivePrompt}`;
       }
     } catch (err) {
-      console.warn('[Reference Vision Processing Warning]:', err.message);
+      console.log('Reference vision processing warning:', err.message);
     }
   }
 
   if (!effectivePrompt) {
     return NextResponse.json(
-      { error: 'A valid text prompt, reference image, or edit instruction is required.' },
+      { error: 'A prompt or edit instruction is required.' },
       { status: 400 }
     );
   }
 
-  // Create initial generation record in DB with PROCESSING status
+  // Create record in database
   let generationRecord;
   try {
     generationRecord = await createGenerationRecord({
@@ -132,7 +116,7 @@ export async function POST(req) {
       version: nextVersion,
     });
   } catch (err) {
-    console.error('[Generate Route] Failed to create initial record:', err.message);
+    console.error('Failed to create generation record:', err.message);
     return NextResponse.json(
       { error: 'Failed to initialize generation record.' },
       { status: 500 }
@@ -150,9 +134,8 @@ export async function POST(req) {
     const finalWidth = Number(width) || 1024;
     const finalHeight = Number(height) || 1024;
 
-    // Check Provider Routing
+    // Route request to chosen AI engine
     if (chosenModel.startsWith('@cf/') || chosenModel.startsWith('cloudflare/')) {
-      // 1. Cloudflare Workers AI (Flux 1 Schnell / SDXL Lightning - 10k/day Free)
       const cfResult = await generateImageWithCloudflare({
         prompt: effectivePrompt,
         model: chosenModel.startsWith('cloudflare/') ? chosenModel.replace('cloudflare/', '@cf/') : chosenModel,
@@ -168,7 +151,6 @@ export async function POST(req) {
       finalModel = cfResult.model;
       finalSeed = cfResult.seed;
     } else if (chosenModel.startsWith('dall-e') || chosenModel.startsWith('openai')) {
-      // 2. OpenAI Image Models (GPT-Image 1.5, GPT-Image 1, Mini)
       const openaiResult = await generateImageWithOpenAI({
         prompt: effectivePrompt,
         model: chosenModel.replace('openai/', ''),
@@ -184,7 +166,6 @@ export async function POST(req) {
       finalModel = openaiResult.model;
       finalSeed = openaiResult.seed;
     } else if (chosenModel.startsWith('hf/') || chosenModel.startsWith('huggingface/') || chosenModel.includes('stabilityai/')) {
-      // 3. Hugging Face Serverless Inference API (FLUX.1-schnell / SDXL)
       const hfResult = await generateImageWithHuggingFace({
         prompt: effectivePrompt,
         model: chosenModel,
@@ -200,7 +181,6 @@ export async function POST(req) {
       finalModel = hfResult.model;
       finalSeed = hfResult.seed;
     } else if (chosenModel.includes('black-forest-labs') && !chosenModel.startsWith('@cf/')) {
-      // 4. Nebius AI Studio Generator (Flux Dev / Schnell)
       const nebiusResult = await generateImageWithNebius({
         prompt: effectivePrompt,
         model: chosenModel,
@@ -218,7 +198,7 @@ export async function POST(req) {
       finalModel = nebiusResult.model;
       finalSeed = nebiusResult.seed;
     } else {
-      // 5. Free Tier Flux Generator (Pollinations / Zero-Cost)
+      // Default: Free Tier Flux
       const freeResult = await generateImageWithFreeTier({
         prompt: effectivePrompt,
         width: finalWidth,
@@ -234,7 +214,7 @@ export async function POST(req) {
       finalSeed = freeResult.seed;
     }
 
-    // Update generation record to COMPLETED
+    // Save completion to database
     await updateGenerationCompleted(generationRecord.id, {
       imageUrl,
       imagePath,
@@ -265,9 +245,8 @@ export async function POST(req) {
   } catch (error) {
     const elapsed = Date.now() - startTime;
     const errorMessage = error.message || 'Image generation failed.';
-    console.error('[Generate Route Failed]:', errorMessage);
+    console.error('Image generation failed:', errorMessage);
 
-    // Update generation record to FAILED
     await updateGenerationFailed(generationRecord.id, errorMessage, elapsed);
 
     return NextResponse.json(

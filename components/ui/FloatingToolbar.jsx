@@ -14,11 +14,7 @@ import {
   FolderPlus,
 } from 'lucide-react';
 
-/**
- * FloatingToolbar
- * ---------------
- * A floating translucent liquid glass action bar for the active image.
- */
+// Floating action toolbar for the active image
 export function FloatingToolbar({
   onEdit,
   onCompare,
@@ -45,7 +41,7 @@ export function FloatingToolbar({
       {onEdit && (
         <button
           onClick={onEdit}
-          title="Edit image / Create new version"
+          title="Edit image"
           className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#0071e3] hover:bg-[#0071e3]/10 rounded-xl transition-colors"
         >
           <Wand2 className="w-3.5 h-3.5" />
@@ -57,7 +53,7 @@ export function FloatingToolbar({
       {onVariation && (
         <button
           onClick={onVariation}
-          title="Generate subtle variation of this artwork"
+          title="Generate variation"
           className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[#1d1d1f] hover:bg-black/[0.04] rounded-xl transition-colors"
         >
           <Sparkles className="w-3.5 h-3.5 text-[#0071e3]" />
@@ -65,11 +61,11 @@ export function FloatingToolbar({
         </button>
       )}
 
-      {/* Live Compare Lineage */}
+      {/* Compare */}
       {hasLineage && onCompare && (
         <button
           onClick={onCompare}
-          title="Toggle interactive before/after split slider"
+          title="Compare with previous version"
           className={`flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-xl transition-colors ${
             isCompareActive
               ? 'bg-[#0071e3] text-white shadow-2xs'
@@ -81,11 +77,11 @@ export function FloatingToolbar({
         </button>
       )}
 
-      {/* Deep Zoom Lightbox */}
+      {/* Zoom */}
       {onZoom && (
         <button
           onClick={onZoom}
-          title="Deep zoom & pan inspection (100% - 400%)"
+          title="Zoom image"
           className="p-2 text-[#6e6e73] hover:text-[#1d1d1f] hover:bg-black/[0.04] rounded-xl transition-colors"
         >
           <Eye className="w-4 h-4" />
@@ -96,7 +92,7 @@ export function FloatingToolbar({
       {onAddToProject && (
         <button
           onClick={onAddToProject}
-          title="Assign to campaign project"
+          title="Add to project"
           className="p-2 text-[#6e6e73] hover:text-[#1d1d1f] hover:bg-black/[0.04] rounded-xl transition-colors"
         >
           <FolderPlus className="w-4 h-4" />
@@ -107,7 +103,7 @@ export function FloatingToolbar({
       {onDownload && (
         <button
           onClick={onDownload}
-          title="Download original resolution image"
+          title="Download image"
           className="p-2 text-[#1d1d1f] hover:bg-black/[0.04] rounded-xl transition-colors"
         >
           <Download className="w-4 h-4" />
@@ -118,7 +114,7 @@ export function FloatingToolbar({
       {onRegenerate && (
         <button
           onClick={onRegenerate}
-          title="Regenerate with same parameters"
+          title="Regenerate"
           className="p-2 text-[#6e6e73] hover:text-[#1d1d1f] hover:bg-black/[0.04] rounded-xl transition-colors"
         >
           <RotateCw className="w-4 h-4" />
@@ -146,7 +142,7 @@ export function FloatingToolbar({
       {onDelete && (
         <button
           onClick={onDelete}
-          title="Delete generation record"
+          title="Delete generation"
           className="p-2 text-[#86868b] hover:text-red-600 hover:bg-red-50 rounded-xl transition-colors"
         >
           <Trash2 className="w-4 h-4" />

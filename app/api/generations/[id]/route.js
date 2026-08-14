@@ -15,9 +15,9 @@ export async function GET(_request, context) {
 
     return NextResponse.json({ generation }, { status: 200 });
   } catch (error) {
-    console.error('[API Generation Get Error]:', error.message);
+    console.error('Error getting generation:', error.message);
     return NextResponse.json(
-      { error: 'Failed to retrieve generation record' },
+      { error: 'Failed to retrieve generation' },
       { status: 500 }
     );
   }
@@ -33,9 +33,9 @@ export async function DELETE(_request, context) {
     const deleted = await deleteGenerationRecord(id);
     return NextResponse.json({ success: deleted }, { status: 200 });
   } catch (error) {
-    console.error('[API Generation Delete Error]:', error.message);
+    console.error('Error deleting generation:', error.message);
     return NextResponse.json(
-      { error: 'Failed to delete generation record' },
+      { error: 'Failed to delete generation' },
       { status: 500 }
     );
   }

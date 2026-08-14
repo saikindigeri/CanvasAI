@@ -8,13 +8,7 @@ import { ImageEditorDialog } from '@/components/studio/ImageEditorDialog';
 import { VersionHistoryBar } from '@/components/studio/VersionHistoryBar';
 import { ProjectAssignModal } from '@/components/studio/ProjectAssignModal';
 
-/**
- * CreateView — Floating Dock Studio (Midjourney / Apple Freeform Style)
- * --------------------------------------------------------------------
- * - Expansive edge-to-edge canvas with centered hero artwork
- * - Bottom thumbnail filmstrip for rapid creation switching
- * - Translucent floating prompt dock with style chips & quick settings
- */
+// Main creation canvas view with floating dock and filmstrip
 export function CreateView({
   prompt,
   setPrompt,
@@ -57,7 +51,7 @@ export function CreateView({
 
   return (
     <div className="w-full flex-1 flex flex-col items-center justify-between relative min-h-screen">
-      {/* 1. Expansive Hero Canvas Viewport */}
+      {/* Active artwork canvas */}
       <CanvasStudioViewport
         generation={activeGeneration}
         candidates={candidates}
@@ -79,7 +73,7 @@ export function CreateView({
         hasLineage={lineage.length > 1}
       />
 
-      {/* 2. Bottom History Filmstrip Carousel (Above Dock) */}
+      {/* History filmstrip above dock */}
       <HistoryFilmstrip
         generations={history}
         activeId={activeGeneration?.id}
@@ -87,7 +81,7 @@ export function CreateView({
         onNewCreation={onNewCreation}
       />
 
-      {/* 3. Floating Liquid Glass Prompt Dock */}
+      {/* Floating prompt dock */}
       <FloatingPromptDock
         prompt={prompt}
         setPrompt={setPrompt}

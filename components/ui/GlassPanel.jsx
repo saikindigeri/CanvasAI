@@ -3,16 +3,11 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
 
-/**
- * GlassPanel Primitive
- * --------------------
- * An Apple-style translucent liquid glass surface with subtle blur,
- * soft hairline border, and gentle depth.
- */
+// Glass surface card component
 export function GlassPanel({
   children,
   className,
-  variant = 'default', // 'default' | 'floating' | 'pill'
+  variant = 'default',
   as: Component = 'div',
   ...props
 }) {
