@@ -103,7 +103,7 @@ export function StudioBottomOverview({
         <div className="relative aspect-[16/10] rounded-2xl overflow-hidden bg-[#f8f9fc] border border-[#e5e7eb]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/api/storage/openai_gpt_1786609671403_4853b503620f.png"
+            src="https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=1200&q=80"
             alt="Hero showcase"
             className="w-full h-full object-cover"
           />

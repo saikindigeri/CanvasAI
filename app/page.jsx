@@ -30,7 +30,7 @@ export default function CanvasAIApp() {
   );
   const [model, setModel] = useState('openai/gpt-image-1.5');
   const [aspectRatio, setAspectRatio] = useState('16:9');
-  const [referenceUrl, setReferenceUrl] = useState('/api/storage/openai_gpt_1786609671403_4853b503620f.png');
+  const [referenceUrl, setReferenceUrl] = useState(null);
   const [referenceStrength, setReferenceStrength] = useState(70);
   const [candidateCount, setCandidateCount] = useState(1);
 

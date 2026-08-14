@@ -23,8 +23,8 @@ const SHOWCASE_ITEMS = [
     id: 'showcase_1',
     category: 'Automotive & Commercial',
     title: 'Red Pulsar 150 Dual Disc at Twilight',
-    prompt: 'A Vibrant Red Bajaj Pulsar 150 Motorcycle with Dual Disc Brakes against Golden Hour Sky in Hyderabad...',
-    imageUrl: '/api/storage/openai_gpt_1786609671403_4853b503620f.png',
+    prompt: 'A Vibrant Red Sports Motorcycle with Dual Disc Brakes against Golden Hour Sunset Sky...',
+    imageUrl: 'https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=1200&q=80',
     model: 'OpenAI GPT-Image 1.5',
     score: '96%',
   },
@@ -33,7 +33,7 @@ const SHOWCASE_ITEMS = [
     category: 'Luxury Product Photography',
     title: 'Matte Black Perfume Bottle & Gold Mist',
     prompt: 'Commercial luxury photography of a minimalist matte black perfume bottle with gold mist particles...',
-    imageUrl: '/api/storage/openai_gpt_1786609087771_738d44bd134f.png',
+    imageUrl: 'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=1200&q=80',
     model: 'OpenAI GPT-Image 1.5',
     score: '94%',
   },
@@ -42,7 +42,7 @@ const SHOWCASE_ITEMS = [
     category: 'Architectural Spaces',
     title: 'Minimalist Concrete Twilight Villa',
     prompt: 'Cinematic architectural photography of a minimalist concrete villa surrounded by pine trees during twilight.',
-    imageUrl: '/api/storage/canvas_free_1786603697815_23156647bb10.jpg',
+    imageUrl: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80',
     model: 'Flux Diffusion',
     score: '92%',
   },
@@ -190,7 +190,7 @@ export function LandingPage({ onOpenStudio, onSelectShowcasePrompt }) {
             <div className="relative aspect-[16/10] sm:aspect-[16/9] rounded-2xl overflow-hidden bg-[#f5f5f7]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/api/storage/openai_gpt_1786609671403_4853b503620f.png"
+                src="https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=1600&q=80"
                 alt="CanvasAI Hero Generation"
                 className="w-full h-full object-cover"
               />
